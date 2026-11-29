@@ -3,56 +3,35 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { learnModuleSubscribers } from '@/db/schema';
 import { clientIpFrom, consumeRateLimit } from '@/lib/rate-limit';
+import { parseUnsubscribePost } from '@/lib/learn/unsubscribe-request';
 
 export const runtime = 'nodejs';
 
-const IP_LIMIT = 10;
+const JSON_IP_LIMIT = 10;
+const ONE_CLICK_IP_LIMIT = 200;
 const IP_WINDOW_MS = 60 * 60 * 1000;
 
-/** Same shape as unsubscribe_token: 32 random bytes, hex. */
-const TOKEN_RE = /^[0-9a-f]{64}$/;
-
-/**
- * Same JSON for an unknown token and a token that matched a row.
- * Does not say whether an address was on the list.
- */
 function genericOk() {
   return NextResponse.json({ success: true });
 }
 
 export async function POST(req: NextRequest) {
-  let body: { token?: unknown; email?: unknown; fax?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json(
-      { success: false, error: 'Use the unsubscribe link from the email.' },
-      { status: 400 }
-    );
-  }
+  const rawBody = await req.text();
+  const parsed = parseUnsubscribePost({
+    contentType: req.headers.get('content-type'),
+    rawBody,
+    queryToken: req.nextUrl.searchParams.get('token'),
+  });
 
-  // Honeypot. Nothing is updated.
-  if (typeof body.fax === 'string' && body.fax.trim() !== '') {
-    return genericOk();
-  }
-
-  const token = typeof body.token === 'string' ? body.token.trim().toLowerCase() : '';
-
-  // Email alone must not unsubscribe anyone. Do not query by address.
-  if (!token) {
-    return NextResponse.json(
-      { success: false, error: 'Use the unsubscribe link from the email.' },
-      { status: 400 }
-    );
-  }
-
-  // Invalid shape. Same public response as an unknown token, and no query.
-  if (!TOKEN_RE.test(token)) {
-    return genericOk();
-  }
+  if (parsed.action === 'honeypot') return genericOk();
 
   const ip = clientIpFrom(req.headers);
-  const throttle = await consumeRateLimit(`learn-unsubscribe:ip:${ip}`, IP_LIMIT, IP_WINDOW_MS);
+  const oneClick = parsed.action === 'unsubscribe' && parsed.oneClick;
+  const throttle = await consumeRateLimit(
+    oneClick ? `learn-unsubscribe-one-click:ip:${ip}` : `learn-unsubscribe:ip:${ip}`,
+    oneClick ? ONE_CLICK_IP_LIMIT : JSON_IP_LIMIT,
+    IP_WINDOW_MS
+  );
   if (!throttle.allowed) {
     return NextResponse.json(
       { success: false, error: 'Too many attempts from this network. Try again later.' },
@@ -60,14 +39,22 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  if (parsed.action === 'reject') {
+    return NextResponse.json(
+      { success: false, error: 'Use the unsubscribe link from the email.' },
+      { status: 400 }
+    );
+  }
+
+  if (parsed.action === 'generic') return genericOk();
+
   try {
     await db
       .update(learnModuleSubscribers)
       .set({ unsubscribedAt: new Date(), updatedAt: new Date() })
-      .where(eq(learnModuleSubscribers.unsubscribeToken, token));
+      .where(eq(learnModuleSubscribers.unsubscribeToken, parsed.token));
     return genericOk();
   } catch {
-    // Do not log the error object. It can include the query and the token.
     console.error('[learn-unsubscribe] store failed');
     return NextResponse.json(
       { success: false, error: 'We could not update that just now. Please try again in a little while.' },
