@@ -594,6 +594,12 @@ export const learnModuleSubscribers = pgTable('learn_module_subscribers', {
   name: varchar('name', { length: 80 }),
   unsubscribeToken: varchar('unsubscribe_token', { length: 64 }).notNull(),
   unsubscribedAt: timestamp('unsubscribed_at'),
+  // Set when Resend reports a bounce, complaint, or suppression.
+  // Nullable until db/migrations/learn-module-subscribers-suppression.sql
+  // is applied. The webhook falls back to unsubscribed_at if these
+  // columns are not in the database yet.
+  suppressedAt: timestamp('suppressed_at'),
+  suppressionReason: varchar('suppression_reason', { length: 40 }),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

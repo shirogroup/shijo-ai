@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { learnModuleSubscribers } from '@/db/schema';
 import { clientIpFrom, consumeRateLimit } from '@/lib/rate-limit';
+import { sendLearnWelcome } from '@/lib/learn/mail';
 
 export const runtime = 'nodejs';
 
@@ -78,6 +79,13 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // Welcome mail goes out only when this address is inserted for the first
+  // time. An address that is already active does not get another welcome.
+  // An address that unsubscribed and signs up again is the same row, so it
+  // does not get another welcome either. The original message still has
+  // their unsubscribe link.
+  let welcome: { id: string; token: string } | null = null;
+
   try {
     const [existing] = await db
       .select({
@@ -104,14 +112,23 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
-    // Token is stored for learnUnsubscribeUrl() in lib/learn/links.ts.
-    // No email is sent from this route.
-    await db.insert(learnModuleSubscribers).values({
-      email,
-      name,
-      unsubscribeToken: randomBytes(32).toString('hex'),
-    });
-    return NextResponse.json({ success: true });
+    const token = randomBytes(32).toString('hex');
+    const [created] = await db
+      .insert(learnModuleSubscribers)
+      .values({
+        email,
+        name,
+        unsubscribeToken: token,
+      })
+      .returning({ id: learnModuleSubscribers.id });
+    if (!created) {
+      console.error('[learn-subscribe] store failed');
+      return NextResponse.json(
+        { success: false, error: 'We could not save that just now. Please try again in a little while.' },
+        { status: 503 }
+      );
+    }
+    welcome = { id: created.id, token };
   } catch {
     // Do not log the error object. Postgres messages include the query
     // and the address. TODO: this stays a 503 until
@@ -122,4 +139,15 @@ export async function POST(req: NextRequest) {
       { status: 503 }
     );
   }
+
+  if (welcome) {
+    await sendLearnWelcome({
+      subscriberId: welcome.id,
+      to: email,
+      name,
+      token: welcome.token,
+    });
+  }
+
+  return NextResponse.json({ success: true });
 }

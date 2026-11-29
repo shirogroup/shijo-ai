@@ -20,11 +20,21 @@ export const LOG_PATH = "/learn/visibility-log";
 export const VISIBILITY_LOG_DOWNLOAD = "/downloads/visibility-log.md";
 
 /**
- * Absolute one-click unsubscribe URL for a future Module email.
- * No mail is sent today. Pass the row's unsubscribe_token.
+ * Page a person opens from the email. One button on that page confirms.
+ * Pass the row's unsubscribe_token.
  */
 export function learnUnsubscribeUrl(token: string): string {
   const url = new URL("/unsubscribe", "https://learn.shijo.ai");
+  url.searchParams.set("token", token);
+  return url.toString();
+}
+
+/**
+ * RFC 8058 one-click target. Mailbox providers POST here.
+ * The token stays in the query because the POST body is List-Unsubscribe=One-Click.
+ */
+export function learnOneClickUnsubscribeUrl(token: string): string {
+  const url = new URL("/api/learn/unsubscribe", "https://learn.shijo.ai");
   url.searchParams.set("token", token);
   return url.toString();
 }
