@@ -145,7 +145,7 @@ export function GeoChecker() {
             {status === 'loading' ? 'Checking five engines…' : 'Run my free check'}
           </button>
           <p className="text-xs text-muted-foreground">
-            One free scan per day. Usually takes 30–60 seconds.
+            One free scan per day. Usually takes 80–120 seconds.
           </p>
         </div>
 
