@@ -27,7 +27,7 @@ OFFER - state it this way, nothing more
   customers actually ask, then show you engine by engine whether
   your business was named
 - Terms: free scan, no account needed, one free scan per day,
-  usually 30-60 seconds
+  usually 80-120 seconds
 
 HARD LIMITS
 - NEVER send, schedule, or queue anything. Output the draft as text

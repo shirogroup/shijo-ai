@@ -29,7 +29,7 @@ const promoCards = [
     title: 'Start Free, Upgrade Anytime',
     // Plus added 2026-08-31. The $29 and $199 figures either side are
     // unchanged — this sidebar is ad-adjacent and those numbers are load-bearing.
-    bullets: ['2 tools free forever', 'Standard: $29/mo, all 12 tools', 'Plus: $79/mo, 30 AI visibility scans', 'Pro: $199/mo, 1,500 gens/month'],
+    bullets: ['2 tools free forever', 'Standard: $29/mo, all 12 tools', 'Plus: $79/mo, 100 AI visibility scans', 'Pro: $199/mo, 1,500 gens/month'],
     cta: 'See pricing',
     // Now points at the real /pricing page rather than the homepage anchor,
     // which is what this link always meant.

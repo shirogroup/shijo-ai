@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/pricing' },
   title: 'Pricing — AI Marketing Tools & AI Visibility Tracking | SHIJO.AI',
   description:
-    'Simple pricing for SHIJO.AI: 2 tools free forever, Standard $29/mo, Plus $79/mo with 30 AI visibility scans, Pro $199/mo with multi-brand exports. One-off AI visibility report $39.',
+    'Simple pricing for SHIJO.AI: 2 tools free forever, Standard $29/mo, Plus $79/mo with 100 AI visibility scans, Pro $199/mo with multi-brand exports. One-off AI visibility report $39.',
   keywords: [
     'shijo.ai pricing',
     'ai marketing tools pricing',

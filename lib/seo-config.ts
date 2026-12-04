@@ -51,7 +51,7 @@ export const seoConfig = {
     },
     pricing: {
       title: 'Pricing | Free, Standard $29, Plus $79, Pro $199 - SHIJO.AI',
-      description: 'Simple pricing for AI-powered marketing tools. 2 tools free forever. Standard $29/mo, Plus $79/mo with 30 AI visibility scans, Pro $199/mo with multi-brand exports.',
+      description: 'Simple pricing for AI-powered marketing tools. 2 tools free forever. Standard $29/mo, Plus $79/mo with 100 AI visibility scans, Pro $199/mo with multi-brand exports.',
       keywords: ['AI marketing tools pricing', 'ai visibility tracking cost', 'affordable SEO software'],
       canonical: 'https://www.shijo.ai/pricing',
     },

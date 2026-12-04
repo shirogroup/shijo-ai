@@ -22,9 +22,10 @@ export default function AiCompliancePage() {
             <section id="1">
               <h2 className="text-2xl font-semibold text-gray-900 mb-4">1. Our AI Infrastructure</h2>
               <p className="text-gray-700 leading-relaxed">
-                SHIJO.AI&apos;s tools are powered by Anthropic&apos;s Claude models &mdash; Claude Haiku for
-                free-tier tools and Claude Sonnet for Pro and Enterprise tools. We do not train or fine-tune
-                our own foundation models.
+                SHIJO.AI&apos;s tools are powered by Anthropic&apos;s Claude models. SEO Meta Generator
+                and Ad Headline A/B Tester use Claude Haiku; the other tools use Claude Sonnet. On the
+                free plan, every generation runs on Claude Haiku. We do not train or fine-tune our own
+                foundation models.
               </p>
             </section>
 
